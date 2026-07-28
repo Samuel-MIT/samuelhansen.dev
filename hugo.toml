@@ -1,4 +1,18 @@
-baseURL = 'https://example.org/'
-locale = 'en-us'
-title = 'My New Hugo Project'
+baseURL = 'https://samuelhansen.dev/'
+languageCode = 'en-us'
+title = 'Samuel Hansen'
 theme = "PaperMod"
+
+[markup.goldmark.renderer]
+  unsafe = true
+
+
+[[menus.main]]
+  name = "Home"
+  url = "/"
+  weight = 1   
+
+[[menus.main]]
+  name = "Hitch"
+  url = "/hitch/"
+  weight = 2
