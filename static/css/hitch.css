@@ -1,5 +1,9 @@
 /* Styles for the Hitch rankings page */
 
+.header .logo {
+  display: none;
+}
+
 .rankings-list {
   list-style: none;       /* removes default bullet points */
   padding: 0;
