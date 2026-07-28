@@ -12,7 +12,4 @@ theme = "PaperMod"
   url = "/"
   weight = 1   
 
-[[menus.main]]
-  name = "Hitch"
-  url = "/hitch/"
-  weight = 2
+
