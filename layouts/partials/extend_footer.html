@@ -3,12 +3,30 @@
   into every page. PaperMod calls this partial at the bottom of 
   every page, right before </body>.
 
-  We only want our hitch.js script on the Hitch page, not on every
-  page. So we check: does the current page's URL match "/hitch/"?
-  If yes, load the script. If not, do nothing.
+  Each page gets its own block below. We keep them as separate
+  {{ if }} statements rather than combining them into one condition,
+  because each page's assets should be independently readable — and
+  because the churchtag block is going to grow as we add stages.
 */}}
 
+{{/* ---------- Hitch page (unchanged) ---------- */}}
 {{ if eq .RelPermalink "/hitch/" }}
   <link rel="stylesheet" href="/css/hitch.css">
   <script src="/js/hitch.js"></script>
+{{ end }}
+
+{{/* ---------- Church Tag page ----------
+
+  Stage 1 loads a single throwaway script and no CSS at all.
+  Styling is deliberately absent until the page has something
+  real to show.
+
+  Note the trailing slash in "/churchtag/". Hugo generates the URL
+  for content/churchtag.md as /churchtag/ — with the slash. If you
+  write "/churchtag" here the comparison silently fails, the script
+  never loads, and the page just sits there saying "Checking the
+  connection..." forever. Worth remembering when you add Stage 2.
+*/}}
+{{ if eq .RelPermalink "/churchtag/" }}
+  <script src="/js/churchtag/connection-test.js"></script>
 {{ end }}
