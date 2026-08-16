@@ -1,31 +1,8 @@
-{{/* 
-  This file is a "partial" — a reusable snippet that Hugo inserts
-  into every page. PaperMod calls this partial at the bottom of 
-  every page, right before </body>.
-
-  Each page gets its own block below. We keep them as separate
-  {{ if }} statements rather than combining them into one condition,
-  because each page's assets should be independently readable.
-*/}}
-
-{{/* ---------- Hitch page (unchanged) ---------- */}}
 {{ if eq .RelPermalink "/hitch/" }}
   <link rel="stylesheet" href="/css/hitch.css">
   <script src="/js/hitch.js"></script>
 {{ end }}
 
-{{/* ---------- Church Tag page ----------
-
-  Only ONE script tag, even though there are now three JS files.
-  main.js imports api.js and render.js itself, and the browser
-  fetches them automatically. Add more modules later and this
-  line never changes — you just add another import inside main.js.
-
-  type="module" is required. Without it the browser rejects the
-  import statements outright with a syntax error. It also makes
-  the script defer until the HTML is parsed, which is why main.js
-  doesn't need a DOMContentLoaded wrapper.
-*/}}
 {{ if eq .RelPermalink "/churchtag/" }}
   <link rel="stylesheet" href="/css/churchtag.css">
   <script type="module" src="/js/churchtag/main.js"></script>
