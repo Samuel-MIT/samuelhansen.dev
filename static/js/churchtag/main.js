@@ -1,77 +1,56 @@
 // static/js/churchtag/main.js
 //
-// The entry point. This is the only file the page loads directly;
-// it pulls in the others.
+// The entry point — the only file the page loads directly. It pulls
+// in the others and connects them.
 
-// ============================================================
-// IMPORTS
-// ============================================================
-//
-// This should look familiar:
-//
-//     from .api import fetch_queue                 (Python)
-//     import { fetchQueue } from "./api.js";       (JavaScript)
-//
-// Two differences to watch for:
-//
-//   1. The curly braces are required. They mean "pull these
-//      specific named things out of that file."
-//
-//   2. The ".js" extension is required, and so is the "./".
-//      Unlike Python, the browser is fetching a URL here — it
-//      has no module search path to guess with. Leave off the
-//      ".js" and you get a 404.
-
-import { fetchQueue } from "./api.js";
+import { fetchQueueData } from "./api.js";
 import { renderQueue, renderError } from "./render.js";
-
-// ============================================================
-// STARTUP
-// ============================================================
+import { initSignup } from "./signup.js";
 
 async function start() {
-  const container = document.getElementById("churchtag-queue");
+  const signupBox = document.getElementById("churchtag-signup");
+  const queueBox = document.getElementById("churchtag-queue");
 
-  // If the container is missing, say so ON THE PAGE, not just in
-  // the console. The Stage 1 script only logged this case, which
-  // left the page sitting on "Loading..." with no explanation of
-  // why — an error you can't see is barely an error message.
-  if (!container) {
+  if (!signupBox || !queueBox) {
     console.error(
-      "main.js: no element with id 'churchtag-queue' found. " +
-        "Check content/churchtag.md."
+      "main.js: expected #churchtag-signup and #churchtag-queue on the page."
     );
     document.body.insertAdjacentHTML(
       "beforeend",
       `<p class="queue-error">
-         Page setup problem: the queue container is missing from
-         churchtag.md.
+         Page setup problem: a container is missing from churchtag.md.
        </p>`
     );
     return;
   }
 
   try {
-    const players = await fetchQueue();
-    renderQueue(players, container);
+    // One request gets everything: the queue AND the list of game
+    // modes for the dropdown. That's why the server bundles them
+    // into a single response rather than making the browser ask
+    // twice.
+    const data = await fetchQueueData();
+
+    renderQueue(data, queueBox);
+
+    // The third argument is the callback. When someone successfully
+    // joins, signup.js hands the fresh data here and the queue
+    // redraws immediately.
+    //
+    // Notice signup.js has no idea how the queue is displayed, and
+    // render.js has no idea a form exists. Each file does one thing;
+    // main.js is the only place that knows they're related. That's
+    // what lets these files stay short.
+    initSignup(signupBox, data.modes, (updatedData) => {
+      renderQueue(updatedData, queueBox);
+    });
   } catch (error) {
-    renderError(error.message, container);
-    console.error("Failed to load queue:", error);
+    renderError(error.message, queueBox);
+    console.error("Startup failed:", error);
   }
 }
 
-// ============================================================
-// WHY THERE'S NO "wait for the page to load" WRAPPER
-// ============================================================
-//
-// Scripts loaded with type="module" are deferred automatically:
-// the browser waits until the HTML is fully parsed before running
-// them. So by the time this line executes, the container div
-// definitely exists.
-//
-// Older non-module scripts run the instant they're reached, which
-// is why you often see DOMContentLoaded listeners wrapped around
-// code like this. Your hitch.js gets away without one only because
-// its script tag sits at the very bottom of the page.
-
+// No DOMContentLoaded wrapper needed: type="module" scripts are
+// deferred automatically, so the HTML is fully parsed by the time
+// this runs.
 start();

@@ -4,10 +4,16 @@ summary: "Laser tag queue"
 ---
 
 <!--
-  The container id changed from "churchtag-status" to
-  "churchtag-queue" this stage. If you see "Page setup problem"
-  on the page, that's this id and the one in main.js disagreeing.
+  Two containers now. JavaScript fills both.
+
+  Signup comes first: most people opening this on their phone are
+  here to get in line, not to browse. Put the action above the
+  information.
 -->
+
+<div id="churchtag-signup">
+  <p>Loading...</p>
+</div>
 
 <div id="churchtag-queue">
   <p>Loading the queue...</p>

@@ -1,72 +1,161 @@
 /* static/css/churchtag.css
    Styles for the Church Tag queue page.
 
-   ============================================================
-   A LESSON FROM YOUR hitch.css
-   ============================================================
+   Every selector starts with a class that only exists on this page.
+   Compare to hitch.css, whose `.header .logo { display: none }` is
+   global and only stayed contained because the file happened to
+   load nowhere else — an assumption you watched break. CSS that
+   defends itself beats CSS that depends on the template being right.
 
-   Your hitch.css contains this:
+   Sizing note: most of your players will be reading this one-handed,
+   in a dark room, possibly while moving. Tap targets are deliberately
+   large and text is deliberately not small. */
 
-       .header .logo { display: none; }
+/* ============================================================
+   SIGNUP FORM
+   ============================================================ */
 
-   That rule is GLOBAL. It hides the site name on any page where
-   the file loads. It only stayed confined to the Hitch page
-   because the file itself only loaded there — the conditional in
-   extend_footer.html was doing all the work of scoping it.
+.signup-form {
+  max-width: 560px;
+  margin-bottom: 32px;
+  padding: 20px;
+  border-radius: 10px;
+  background-color: var(--code-bg);
+}
 
-   You watched that assumption break earlier: the moment the
-   stylesheet leaked onto Church Tag, so did the rule, and your
-   name vanished from the header.
+.signup-field {
+  margin-bottom: 16px;
+}
 
-   So every selector below starts with a class that only exists
-   on this page. Even if this file somehow loads elsewhere, none
-   of it can match anything. The CSS defends itself instead of
-   depending on the template getting it right.
+.signup-field label {
+  display: block;          /* puts the label on its own line */
+  margin-bottom: 6px;
+  font-size: 0.9em;
+  opacity: 0.8;
+}
 
-   (Worth going back and doing the same to hitch.css sometime.
-   Not urgent — just now you know why.)
+.signup-field input,
+.signup-field select {
+  width: 100%;
+  padding: 12px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background-color: var(--theme);
+  color: var(--primary);
+
+  /* 16px minimum on iOS. Below that, Safari zooms in when the field
+     is focused and doesn't zoom back out — a genuinely annoying
+     bug for the player, and one that only shows up on a real
+     phone, never in a desktop browser window. */
+  font-size: 16px;
+  font-family: inherit;
+}
+
+.signup-field input:focus,
+.signup-field select:focus {
+  outline: 2px solid var(--secondary);
+  outline-offset: 1px;
+}
+
+#signup-button {
+  width: 100%;
+  padding: 14px;
+  border: none;
+  border-radius: 6px;
+  background-color: var(--primary);
+  color: var(--theme);
+  font-size: 16px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+#signup-button:hover:not(:disabled) {
+  opacity: 0.9;
+}
+
+/* While a request is in flight the button is disabled. Making that
+   visible matters — otherwise a slow connection looks like a
+   broken button and people tap repeatedly. */
+#signup-button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.signup-message {
+  margin: 12px 0 0 0;
+  padding: 10px 12px;
+  border-radius: 6px;
+  font-size: 0.9em;
+}
+
+.signup-message-success {
+  background-color: rgba(46, 160, 67, 0.15);
+  color: #4ac26b;
+}
+
+.signup-message-error {
+  background-color: rgba(231, 76, 60, 0.15);
+  color: #e74c3c;
+}
+
+/* ============================================================
+   QUEUE LIST
    ============================================================ */
 
 .queue-list {
-  list-style: none;    /* we draw our own numbers, so drop the default ones */
+  list-style: none;
   padding: 0;
   margin: 0 0 16px 0;
   max-width: 560px;
 }
 
 .queue-item {
-  display: flex;              /* lay the children out in a row */
+  display: flex;
   align-items: center;
   gap: 12px;
   padding: 12px 16px;
   margin-bottom: 8px;
   border-radius: 8px;
-  background-color: var(--code-bg);   /* PaperMod theme variable —
-                                         adapts to light/dark mode */
+  background-color: var(--code-bg);
+
+  /* Transparent by default so that when the "up next" border is
+     added, rows don't shift sideways by 3px. */
+  border-left: 3px solid transparent;
+}
+
+/* The first 10 are up next — the ones whose votes decide the mode
+   in Stage 4. A left border marks them without shouting. */
+.queue-item-next {
+  border-left-color: var(--secondary);
 }
 
 .queue-position {
   font-weight: bold;
-  min-width: 24px;        /* keeps names aligned whether it's "1" or "12" */
+  min-width: 24px;
   color: var(--secondary);
 }
 
 .queue-name {
-  flex: 1;                /* absorbs all the leftover space, which
-                             pushes everything after it to the right */
+  flex: 1;               /* absorbs leftover space, pushing the rest right */
   font-weight: 600;
+
+  /* Someone will enter a 40-character name. Without this, the row
+     stretches and the layout breaks; with it, the name wraps. */
+  overflow-wrap: anywhere;
 }
 
 .queue-mode {
   font-size: 0.85em;
   opacity: 0.75;
+  white-space: nowrap;
 }
 
 .queue-time {
   font-size: 0.85em;
   opacity: 0.6;
-  font-variant-numeric: tabular-nums;  /* digits get equal width, so the
-                                          times line up in a clean column */
+  font-variant-numeric: tabular-nums;  /* equal-width digits, so
+                                          times line up in a column */
 }
 
 .queue-count,
@@ -85,11 +174,8 @@
   font-size: 0.9em;
 }
 
-/* On a narrow phone screen, four columns in a row get cramped.
-   Below 480px we stack the mode and time under the name instead.
-
-   Worth checking this one on your actual phone — most of your
-   players will be reading this page one-handed in a dark room. */
+/* On a narrow screen four columns in one row get cramped, so the
+   mode and time drop below the name. */
 @media (max-width: 480px) {
   .queue-item {
     flex-wrap: wrap;

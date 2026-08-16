@@ -1,50 +1,58 @@
 // static/js/churchtag/api.js
 //
-// Every conversation with the backend happens in this file, and
-// nowhere else. When Stage 3 adds "join the queue" and Stage 5 adds
-// "mark as played", those functions go here too.
+// Every conversation with the backend lives here.
 //
-// Why isolate it: if the API ever changes shape, you edit one file.
-// The rendering code never knows or cares where the data came from.
+// CHANGED THIS STAGE: fetchQueueData now returns the whole response
+// object ({ queue, modes, count }) rather than just the array,
+// because the browser needs the modes list to build the dropdown.
 
-// ============================================================
-// ABOUT "export"
-// ============================================================
-//
-// "export" makes something available to other files. Without it,
-// this function is private to api.js.
-//
-// Python equivalent: everything in a .py file is importable by
-// default. JavaScript makes you opt in, one name at a time.
-
-export async function fetchQueue() {
-  const response = await fetch("/api/queue");
-
-  // The gotcha from Stage 1, still true: fetch() does NOT throw on
-  // a 404 or 500. It only throws when the network itself fails.
-  // A completely broken endpoint returns a perfectly ordinary
-  // response object with .ok set to false.
-  if (!response.ok) {
-    // Try to pull the error message our function sent. If the
-    // response isn't even valid JSON, fall back to the status code.
-    let detail = `status ${response.status}`;
-    try {
-      const body = await response.json();
-      if (body.error) {
-        detail = body.error;
-      }
-    } catch {
-      // Response body wasn't JSON. Keep the status-code fallback.
-      // An empty catch is normally a smell, but here "couldn't
-      // parse the error" genuinely isn't worth reacting to —
-      // we already have something useful to report.
-    }
-    throw new Error(detail);
+// Both functions return the same shape, so this shared helper reads
+// a response and throws a useful error when something went wrong.
+async function readResponse(response) {
+  // Parse the body first. Our function returns JSON for errors too,
+  // so the message is in there either way.
+  let data;
+  try {
+    data = await response.json();
+  } catch {
+    // Not JSON at all — usually a Cloudflare error page rather than
+    // our code. All we can report is the status code.
+    throw new Error(`Server error (status ${response.status})`);
   }
 
-  const data = await response.json();
+  // The gotcha, one more time: fetch() does NOT throw on 400 or 500.
+  // Only a network failure throws. We check .ok ourselves.
+  if (!response.ok) {
+    // data.error is the message our function wrote — things like
+    // "Please enter a name." Showing that to the player is the
+    // whole point of having written it.
+    throw new Error(data.error || `Something went wrong (${response.status})`);
+  }
 
-  // Return just the array. The caller doesn't need the wrapper
-  // object — this function's job is "give me the queue."
-  return data.queue;
+  return data;
+}
+
+export async function fetchQueueData() {
+  const response = await fetch("/api/queue");
+  return readResponse(response);
+}
+
+export async function joinQueue(name, gameMode) {
+  // A POST needs three things a GET doesn't:
+  //
+  //   method  — otherwise it's a GET
+  //   headers — tells the server the body is JSON
+  //   body    — the actual data, as a STRING
+  //
+  // JSON.stringify turns a JavaScript object into JSON text.
+  // Python equivalent: json.dumps()
+  //
+  // Note what's NOT here: a timestamp. The server does that.
+  const response = await fetch("/api/queue", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name, gameMode }),
+  });
+
+  return readResponse(response);
 }
