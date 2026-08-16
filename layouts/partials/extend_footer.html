@@ -5,8 +5,7 @@
 
   Each page gets its own block below. We keep them as separate
   {{ if }} statements rather than combining them into one condition,
-  because each page's assets should be independently readable — and
-  because the churchtag block is going to grow as we add stages.
+  because each page's assets should be independently readable.
 */}}
 
 {{/* ---------- Hitch page (unchanged) ---------- */}}
@@ -17,16 +16,17 @@
 
 {{/* ---------- Church Tag page ----------
 
-  Stage 1 loads a single throwaway script and no CSS at all.
-  Styling is deliberately absent until the page has something
-  real to show.
+  Only ONE script tag, even though there are now three JS files.
+  main.js imports api.js and render.js itself, and the browser
+  fetches them automatically. Add more modules later and this
+  line never changes — you just add another import inside main.js.
 
-  Note the trailing slash in "/churchtag/". Hugo generates the URL
-  for content/churchtag.md as /churchtag/ — with the slash. If you
-  write "/churchtag" here the comparison silently fails, the script
-  never loads, and the page just sits there saying "Checking the
-  connection..." forever. Worth remembering when you add Stage 2.
+  type="module" is required. Without it the browser rejects the
+  import statements outright with a syntax error. It also makes
+  the script defer until the HTML is parsed, which is why main.js
+  doesn't need a DOMContentLoaded wrapper.
 */}}
 {{ if eq .RelPermalink "/churchtag/" }}
-  <script src="/js/churchtag/connection-test.js"></script>
+  <link rel="stylesheet" href="/css/churchtag.css">
+  <script type="module" src="/js/churchtag/main.js"></script>
 {{ end }}

@@ -1,0 +1,106 @@
+/* static/css/churchtag.css
+   Styles for the Church Tag queue page.
+
+   ============================================================
+   A LESSON FROM YOUR hitch.css
+   ============================================================
+
+   Your hitch.css contains this:
+
+       .header .logo { display: none; }
+
+   That rule is GLOBAL. It hides the site name on any page where
+   the file loads. It only stayed confined to the Hitch page
+   because the file itself only loaded there — the conditional in
+   extend_footer.html was doing all the work of scoping it.
+
+   You watched that assumption break earlier: the moment the
+   stylesheet leaked onto Church Tag, so did the rule, and your
+   name vanished from the header.
+
+   So every selector below starts with a class that only exists
+   on this page. Even if this file somehow loads elsewhere, none
+   of it can match anything. The CSS defends itself instead of
+   depending on the template getting it right.
+
+   (Worth going back and doing the same to hitch.css sometime.
+   Not urgent — just now you know why.)
+   ============================================================ */
+
+.queue-list {
+  list-style: none;    /* we draw our own numbers, so drop the default ones */
+  padding: 0;
+  margin: 0 0 16px 0;
+  max-width: 560px;
+}
+
+.queue-item {
+  display: flex;              /* lay the children out in a row */
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  margin-bottom: 8px;
+  border-radius: 8px;
+  background-color: var(--code-bg);   /* PaperMod theme variable —
+                                         adapts to light/dark mode */
+}
+
+.queue-position {
+  font-weight: bold;
+  min-width: 24px;        /* keeps names aligned whether it's "1" or "12" */
+  color: var(--secondary);
+}
+
+.queue-name {
+  flex: 1;                /* absorbs all the leftover space, which
+                             pushes everything after it to the right */
+  font-weight: 600;
+}
+
+.queue-mode {
+  font-size: 0.85em;
+  opacity: 0.75;
+}
+
+.queue-time {
+  font-size: 0.85em;
+  opacity: 0.6;
+  font-variant-numeric: tabular-nums;  /* digits get equal width, so the
+                                          times line up in a clean column */
+}
+
+.queue-count,
+.queue-empty {
+  opacity: 0.6;
+  font-size: 0.9em;
+}
+
+.queue-error {
+  color: #e74c3c;
+  padding: 12px 0;
+}
+
+.queue-error-hint {
+  opacity: 0.6;
+  font-size: 0.9em;
+}
+
+/* On a narrow phone screen, four columns in a row get cramped.
+   Below 480px we stack the mode and time under the name instead.
+
+   Worth checking this one on your actual phone — most of your
+   players will be reading this page one-handed in a dark room. */
+@media (max-width: 480px) {
+  .queue-item {
+    flex-wrap: wrap;
+  }
+
+  .queue-name {
+    flex: 1 1 60%;
+  }
+
+  .queue-mode,
+  .queue-time {
+    flex: 0 0 auto;
+  }
+}
