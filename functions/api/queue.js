@@ -185,7 +185,7 @@ export async function onRequestPost(context) {
       // both readings.
       return Response.json(
         {
-          error: `Someone named ${name} is already in line. If that's not you, add a last initial.`,
+          error: `Someone named ${name} is already in line.`,
         },
         { status: 409 }
       );
