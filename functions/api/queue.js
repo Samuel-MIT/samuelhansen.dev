@@ -21,13 +21,29 @@ import { GAME_MODES, isValidMode } from "../_shared/modes.js";
 // to look.
 const MAX_NAME_LENGTH = 40;
 
+// How many players make up one round. The vote tally only counts
+// preferences from this many people at the front of the line.
+//
+// Python equivalent: ROUND_SIZE = 10  at the top of the file,
+// then using ROUND_SIZE everywhere instead of the bare number 10.
+// If you decide rounds should be 8 or 12, change it here and
+// every query updates automatically.
+const ROUND_SIZE = 10;
+
 // ============================================================
 // SHARED HELPERS
 // ============================================================
 
 // Both handlers need the queue, and both should return the same
 // shape, so the browser can treat every response identically.
+//
+// CHANGED IN STAGE 4: now also runs a vote tally query and
+// includes the results in the response. The tally counts mode
+// preferences among only the first ROUND_SIZE people in line —
+// not everyone waiting. That's the group whose votes decide
+// what game gets played next.
 async function getQueueState(db) {
+  // ---- The queue itself (unchanged from Stage 3) ----
   const { results } = await db
     .prepare(
       `SELECT id, name, game_mode, joined_at
@@ -37,10 +53,51 @@ async function getQueueState(db) {
     )
     .all();
 
+  // ---- The vote tally (new in Stage 4) ----
+  //
+  // This query has two layers — a subquery inside an outer query.
+  // Reading from the inside out:
+  //
+  //   Inner (the subquery in parentheses):
+  //     "Give me the game_mode for the first ROUND_SIZE waiting
+  //      players, sorted by who joined earliest."
+  //     This is the group that's up next.
+  //
+  //   Outer:
+  //     "Now count how many of those picked each mode, and sort
+  //      so the most popular mode is first."
+  //
+  // Python equivalent of the logic:
+  //
+  //     up_next = sorted_queue[:ROUND_SIZE]
+  //     counts = Counter(p["game_mode"] for p in up_next)
+  //     tally = sorted(counts.items(), key=lambda x: -x[1])
+  //
+  // The ? placeholder gets the ROUND_SIZE value safely, same way
+  // the name gets bound in the POST handler — SQLite receives the
+  // number separately from the SQL text.
+  const { results: tally } = await db
+    .prepare(
+      `SELECT game_mode, COUNT(*) AS votes
+       FROM (
+         SELECT game_mode FROM queue
+         WHERE status = 'waiting'
+         ORDER BY joined_at ASC
+         LIMIT ?
+       )
+       GROUP BY game_mode
+       ORDER BY votes DESC`
+    )
+    .bind(ROUND_SIZE)
+    .all();
+
   return {
     queue: results,
     modes: GAME_MODES,
     count: results.length,
+    // New fields for Stage 4:
+    tally: tally,           // array of { game_mode, votes } objects
+    roundSize: ROUND_SIZE,  // so the browser can say "of the next 10"
   };
 }
 

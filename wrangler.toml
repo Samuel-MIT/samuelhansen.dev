@@ -1,0 +1,14 @@
+# wrangler.toml
+#
+# Tells wrangler CLI commands (like d1 execute) where to find
+# the D1 database. This matches the binding you already set up
+# in the Cloudflare dashboard.
+#
+# "database_id" is a placeholder for local dev — the real ID
+# lives in your Cloudflare dashboard, but local commands don't
+# need it.
+
+[[d1_databases]]
+binding = "DB"
+database_name = "churchtag"
+database_id = "placeholder-for-local-dev"
