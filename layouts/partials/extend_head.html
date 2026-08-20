@@ -1,6 +1,9 @@
 {{ if eq .RelPermalink "/churchtag/" }}
   <link rel="stylesheet" href="/css/churchtag.css">
   <script type="module" src="/js/churchtag/main.js" defer></script>
+{{ else if eq .RelPermalink "/churchtag-admin/" }}
+  <link rel="stylesheet" href="/css/churchtag-admin.css">
+  <script type="module" src="/js/churchtag/admin-main.js" defer></script>
 {{ else if eq .RelPermalink "/hitch/" }}
   <link rel="stylesheet" href="/css/hitch.css">
   <script src="/js/hitch.js" defer></script>
