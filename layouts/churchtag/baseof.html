@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="{{ site.Language.Lang }}" dir="{{ site.Language.LanguageDirection | default `ltr` }}">
+<head>
+  {{- /* PaperMod's head partial brings in the stylesheet with all
+         the CSS variables (--primary, --code-bg, --theme, etc.)
+         and handles meta tags, favicon, and dark mode. */ -}}
+  {{ partial "head.html" . }}
+  {{ partial "extend_head.html" . }}
+</head>
+
+{{- /* "ct-app" on the body replaces PaperMod's default body classes
+       so none of PaperMod's page-level styles apply. */ -}}
+<body class="ct-app">
+
+  {{- /* Simple app header: just the page title and a home link.
+         No blog navigation, no breadcrumbs, no post meta. */ -}}
+  <header class="ct-app-header">
+    <a href="/" class="ct-home-link">← Home</a>
+    <span class="ct-app-title">{{ .Title }}</span>
+  </header>
+
+  <main class="ct-app-main">
+    {{ block "main" . }}{{ end }}
+  </main>
+
+  {{- /* Minimal layout CSS embedded here so both the player page
+         and admin page get it without a separate shared file. */ -}}
+  <style>
+    /* Hide PaperMod's own header/footer that might bleed through */
+    .ct-app .header,
+    .ct-app .footer,
+    .ct-app .post-header,
+    .ct-app .post-content > header { display: none; }
+
+    .ct-app-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 20px;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+    .ct-home-link {
+      font-size: 0.9em;
+      opacity: 0.7;
+      text-decoration: none;
+      color: var(--primary);
+    }
+    .ct-home-link:hover { opacity: 1; }
+    .ct-app-title {
+      font-size: 1.3em;
+      font-weight: 700;
+    }
+    .ct-app-main {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 0 20px 40px;
+    }
+    /* Remove PaperMod's default content styling */
+    .ct-app .post-content { padding: 0; }
+  </style>
+
+</body>
+</html>

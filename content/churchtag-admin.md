@@ -1,6 +1,7 @@
 ---
 title: "Church Tag Admin"
 summary: "Admin controls"
+type: "churchtag"
 ---
 
 <div id="admin-timer"></div>

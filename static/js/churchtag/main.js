@@ -1,15 +1,20 @@
 // static/js/churchtag/main.js
 //
-// The entry point — the only file the page loads directly. It pulls
-// in the others and connects them.
+// Entry point for the player page. Loads the queue, sets up the
+// signup form, starts polling, and runs a 1-second timer for the
+// header stats (wait time + match countdown).
 //
-// CHANGED IN STAGE 4: imports startPolling and wires it up so the
-// queue refreshes every 5 seconds automatically.
+// CHANGED IN STAGE 5c: added renderStats calls and a 1-second
+// timer interval so the match countdown updates live.
 
 import { fetchQueueData } from "./api.js";
-import { renderQueue, renderError } from "./render.js";
+import { renderQueue, renderError, renderStats } from "./render.js";
 import { initSignup } from "./signup.js";
 import { startPolling } from "./polling.js";
+
+// Store the latest data so the timer can read it every second
+// without re-fetching.
+let latestData = null;
 
 async function start() {
   const signupBox = document.getElementById("churchtag-signup");
@@ -19,54 +24,41 @@ async function start() {
     console.error(
       "main.js: expected #churchtag-signup and #churchtag-queue on the page."
     );
-    document.body.insertAdjacentHTML(
-      "beforeend",
-      `<p class="queue-error">
-         Page setup problem: a container is missing from churchtag.md.
-       </p>`
-    );
     return;
   }
 
   try {
-    // One request gets everything: the queue, the list of game
-    // modes for the dropdown, AND now the vote tally.
     const data = await fetchQueueData();
+    latestData = data;
 
     renderQueue(data, queueBox);
+    renderStats(data);
 
-    // The third argument is the callback. When someone successfully
-    // joins, signup.js hands the fresh data here and the queue
-    // redraws immediately.
-    //
-    // Notice signup.js has no idea how the queue is displayed, and
-    // render.js has no idea a form exists. Each file does one thing;
-    // main.js is the only place that knows they're related. That's
-    // what lets these files stay short.
     initSignup(signupBox, data.modes, (updatedData) => {
+      latestData = updatedData;
       renderQueue(updatedData, queueBox);
+      renderStats(updatedData);
     });
 
-    // ---- NEW IN STAGE 4: start polling ----
-    //
-    // After the initial load, start fetching fresh data every 5
-    // seconds. The callback re-renders the QUEUE ONLY — it never
-    // touches signupBox, so it can't wipe out a name someone is
-    // mid-way through typing.
-    //
-    // This is the same renderQueue call the signup callback uses.
-    // One rendering path for every source of new data — polling,
-    // form submission, whatever comes next.
+    // Poll every 5 seconds for queue changes.
     startPolling((freshData) => {
+      latestData = freshData;
       renderQueue(freshData, queueBox);
+      renderStats(freshData);
     });
+
+    // Update the header stats every second so the match countdown
+    // ticks smoothly. The polling only runs every 5 seconds, which
+    // would make the timer look frozen between updates.
+    setInterval(() => {
+      if (latestData) {
+        renderStats(latestData);
+      }
+    }, 1000);
   } catch (error) {
     renderError(error.message, queueBox);
     console.error("Startup failed:", error);
   }
 }
 
-// No DOMContentLoaded wrapper needed: type="module" scripts are
-// deferred automatically, so the HTML is fully parsed by the time
-// this runs.
 start();
