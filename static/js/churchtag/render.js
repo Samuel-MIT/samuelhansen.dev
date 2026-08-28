@@ -33,14 +33,36 @@ const GROUP_CLASSES = [
   "queue-group-blue",
 ];
 
-// Wait time formula: x_i = i * P + R
-//   i = group index, P = game duration, R = time remaining
+// Minutes between games for teams to swap out and set up.
+// Change this if 2 minutes turns out to be too short or long.
+const TRANSITION_MINUTES = 2;
+
+// Wait time formula: x_i = i * (P + T) + R
+//   i = group index (0 for first group, 1 for second, etc.)
+//   P = game duration in minutes
+//   T = transition time between games
+//   R = time remaining in the current match
+//
+// Group 0 waits only R (they're walking in next).
+// Group 1 waits R + P + T (current match ends, transition, one game).
+// Group 2 waits R + 2*(P + T) (two full game slots after current).
 function groupWaitMinutes(groupIndex, gameDurationMinutes, matchEndAt) {
   const P = gameDurationMinutes;
+  const T = TRANSITION_MINUTES;
   const R = matchEndAt
     ? Math.max(0, (matchEndAt - Date.now()) / 60000)
     : 0;
-  return Math.ceil(groupIndex * P + R);
+  return Math.ceil(groupIndex * (P + T) + R);
+}
+
+// Format the wait time into player-friendly text.
+//   0 minutes     → "Up next"
+//   under 10 min  → "<8 mins, go check in!"
+//   10+ minutes   → "Wait time is ~15 mins"
+function formatWaitText(waitMin) {
+  if (waitMin <= 0) return "Up next";
+  if (waitMin < 10) return "<" + waitMin + " mins, go check in!";
+  return "Wait time is ~" + waitMin + " mins";
 }
 
 // ============================================================
@@ -58,7 +80,7 @@ export function renderStats(data) {
   // Wait: which group would the next person to join be in?
   const nextGroup = Math.floor(data.count / data.roundSize);
   const waitMin = groupWaitMinutes(nextGroup, P, endAt);
-  waitEl.textContent = waitMin > 0 ? "~" + waitMin + " min" : "Now!";
+  waitEl.textContent = formatWaitText(waitMin);
 
   // Match timer
   if (!endAt) {
@@ -127,7 +149,7 @@ export function renderQueue(data, container) {
         GROUP_CLASSES[Math.min(groupIndex, GROUP_CLASSES.length - 1)];
 
       const waitMin = groupWaitMinutes(groupIndex, P, endAt);
-      const waitText = waitMin > 0 ? "~" + waitMin + " min" : "Up next";
+      const waitText = formatWaitText(waitMin);
 
       const teamClass = player.team ? " queue-team-" + player.team : "";
 
