@@ -76,3 +76,13 @@ export function addMarriage(wedding) {
 export function deleteMarriage(id) {
   return adminRequest("DELETE", `/api/hitch/admin/marriage?id=${id}`);
 }
+
+// [ { email, nickname }, ... ] for every voter on the sheet (full emails).
+export async function getNicknames() {
+  return (await adminRequest("GET", "/api/hitch/admin/nicknames")).voters;
+}
+
+// An empty nickname clears it (the leaderboard shows the masked email).
+export function setNickname(email, nickname) {
+  return adminRequest("PUT", "/api/hitch/admin/nicknames", { email, nickname });
+}

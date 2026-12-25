@@ -1,6 +1,6 @@
 // static/js/hitch/chart.js
 //
-// ONE JOB: draw the "Raw votes per person" bar chart on /hitch.
+// ONE JOB: draw the "raw votes per person" bar chart on /hitch.
 //
 // The drawing is done by Chart.js, a library loaded from a CDN in
 // layouts/_partials/extend_head.html. Like Cropper.js on the controls
@@ -29,11 +29,12 @@ function placeColor(index, total) {
   return `hsl(${hue}, 70%, 55%)`;
 }
 
-// Names along the bottom of the chart use first names only, so
-// "Ben Mcguire" shows as "Ben" and the labels stay short. If two people
-// ever share a first name, both keep their full names so they can be
-// told apart. The hover box always shows the full name.
+// Names along the bottom of the chart use lowercase first names only,
+// so "Ben Mcguire" shows as "ben" and the labels stay short. If two
+// people ever share a first name, both keep their full names so they
+// can be told apart. The hover box always shows the full name.
 function shortNames(names) {
+  names = names.map((name) => name.toLowerCase());
   const first = names.map((name) => name.split(" ")[0]);
   // Python: [f if first.count(f) == 1 else n for f, n in zip(first, names)]
   return first.map((f, i) => (first.filter((x) => x === f).length === 1 ? f : names[i]));
@@ -60,7 +61,7 @@ export function renderChart(container, distribution) {
   canvas.setAttribute("aria-label", "Bar chart of how many people put each friend in each place");
   inner.append(canvas);
   scroller.append(inner);
-  container.replaceChildren(el("h3", "hitch-section-title", "Raw votes per person (tap a column to see total)"), scroller);
+  container.replaceChildren(el("h3", "hitch-section-title", "raw votes per person (tap a column to see total)"), scroller);
   container.hidden = false;
 
   const { places, people } = distribution;
@@ -73,7 +74,7 @@ export function renderChart(container, distribution) {
       // friend, in the same order as labels.
       // Python: [{"label": place, "data": [p["counts"][i] for p in people]} for i, place in enumerate(places)]
       datasets: places.map((place, i) => ({
-        label: place,
+        label: place.toLowerCase(), // "Last" -> "last", "Never marry" -> "never marry"
         data: people.map((person) => person.counts[i]),
         backgroundColor: placeColor(i, places.length),
         borderRadius: 2,
@@ -92,7 +93,7 @@ export function renderChart(container, distribution) {
         },
         tooltip: {
           callbacks: {
-            title: (items) => people[items[0].dataIndex].name, // full name
+            title: (items) => people[items[0].dataIndex].name.toLowerCase(), // full name
             label: (item) => {
               const votes = item.parsed.y;
               return `${item.dataset.label}: ${votes} ${votes === 1 ? "vote" : "votes"}`;
@@ -106,7 +107,7 @@ export function renderChart(container, distribution) {
           beginAtZero: true,
           ticks: { color: textColor, precision: 0 }, // whole numbers only
           grid: { color: gridColor },
-          title: { display: true, text: "Votes", color: textColor },
+          title: { display: true, text: "votes", color: textColor },
         },
       },
     },

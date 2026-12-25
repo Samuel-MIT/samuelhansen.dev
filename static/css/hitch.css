@@ -4,6 +4,11 @@
   display: none;
 }
 
+/* Hide the page's own "Hitch" title; each section has its own title. */
+.post-header {
+  display: none;
+}
+
 /* Since Stage 5 the ranking sits under the wedding cards and is drawn
    small: tighter rows, smaller text, narrower. */
 .rankings-list,
@@ -48,9 +53,16 @@
 }
 
 /* ---------- "Raw votes per person" chart (Stage 6) ---------- */
+/* Section titles: leaderboard, rankings, raw votes, prediction leaderboard.
+   Used by content/hitch.md and the scripts, so they all match. */
 .hitch-section-title {
   font-size: 1.1em;
   margin: 28px 0 4px;
+}
+/* No extra gap above whichever section comes first on the page. */
+.post-content > .hitch-section-title:first-child,
+.post-content > div:first-child > .hitch-section-title:first-child {
+  margin-top: 0;
 }
 /* The chart never shrinks below min-width. On a screen narrower than
    that, the box scrolls sideways (swipe left/right) instead of
@@ -71,4 +83,16 @@
   .hitch-chart-inner {
     min-width: 1100px;
   }
+}
+
+/* ---------- Leaderboard (Stage 7) ----------
+   Rows reuse the ranking list's look (.rankings-list, .ranking-item);
+   only the rank number on the left is new. */
+#hitch-leaderboard .rankings-list {
+  max-width: 420px;        /* masked emails are longer than first names */
+}
+.lb-rank {
+  font-weight: bold;
+  min-width: 24px;
+  margin-right: 8px;
 }

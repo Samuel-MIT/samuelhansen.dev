@@ -13,3 +13,4 @@ sitemap:
 <div id="hitch-key"></div>
 <p id="hitch-message" hidden></p>
 <div id="hitch-grid"></div>
+<div id="hitch-nicknames"></div>

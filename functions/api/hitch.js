@@ -22,6 +22,10 @@
 // STAGE 6 adds "distribution": how many voters put each friend in each
 // place, from the original votes, for the bar chart.
 //
+// STAGE 7 adds "leaderboard": each voter's points (scoring.js) under
+// their nickname or masked email (mask.js). Empty until someone marries.
+// Still no emails and no individual guesses in the response.
+//
 // Notice what is NOT in the response: email addresses. The sheet
 // data stays on the server; the browser only gets what we choose
 // to send.
@@ -29,6 +33,8 @@
 import { getVotes } from "../_shared/hitch/sheet.js";
 import { rankUnmarried } from "../_shared/hitch/rerank.js";
 import { placementCounts } from "../_shared/hitch/distribution.js";
+import { scoreVoters, rankLeaderboard } from "../_shared/hitch/scoring.js";
+import { displayName } from "../_shared/hitch/mask.js";
 
 // Weddings arrive sorted by date (ORDER BY below), so position 0 is
 // the first wedding. Ties on the same date go to whoever was entered
@@ -56,6 +62,23 @@ export async function onRequestGet(context) {
     // Python: married = {m["friend_name"] for m in marriages}
     const married = new Set(marriages.results.map((m) => m.friend_name));
 
+    // Nicknames as a Map (dict) of email -> nickname.
+    const nicknameRows = await context.env.DB.prepare(
+      "SELECT email, nickname FROM hitch_nicknames"
+    ).all();
+    const nicknames = new Map(nicknameRows.results.map((r) => [r.email, r.nickname]));
+
+    // marriages.results is sorted by date, which scoreVoters relies on.
+    const leaderboard =
+      marriages.results.length === 0
+        ? []
+        : rankLeaderboard(
+            scoreVoters(votes, marriages.results).map((score) => ({
+              name: displayName(score.email, nicknames),
+              points: score.points,
+            }))
+          );
+
     return Response.json({
       names: votes.names,
       voterCount: votes.voters.length,
@@ -64,6 +87,7 @@ export async function onRequestGet(context) {
       marriages: marriages.results.map((m, i) => ({ ...m, medal: MEDALS[i] ?? null })),
       ranking: rankUnmarried(votes, married),
       distribution: placementCounts(votes),
+      leaderboard,
     });
   } catch (error) {
     // Shows up in the terminal running wrangler, and in the

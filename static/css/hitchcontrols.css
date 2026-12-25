@@ -152,3 +152,54 @@
   color: #e74c3c;
   font-size: 0.9em;
 }
+
+/* ---------- Leaderboard nicknames (Stage 7) ---------- */
+.hc-section-title {
+  margin: 32px 0 4px;
+  font-size: 1.1em;
+}
+.hc-hint {
+  font-size: 0.85em;
+  opacity: 0.75;
+}
+.hc-nick-row {
+  display: grid;
+  /* email | text box | Save | status */
+  grid-template-columns: minmax(0, 1fr) 170px auto 70px;
+  gap: 8px;
+  align-items: center;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border);
+}
+.hc-nick-email {
+  font-size: 0.85em;
+  overflow-wrap: anywhere;  /* long emails wrap instead of overflowing */
+}
+.hc-nick-row input {
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--entry);
+  color: var(--primary);
+  font: inherit;
+  min-width: 0;
+}
+.hc-nick-status {
+  font-size: 0.8em;
+  color: var(--secondary);
+}
+.hc-nick-status.hc-nick-error {
+  color: #e74c3c;
+}
+/* Phones: email on its own line, box + button + status below. */
+@media (max-width: 600px) {
+  .hc-nick-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .hc-nick-email {
+    grid-column: 1 / -1;
+  }
+  .hc-nick-status {
+    grid-column: 1 / -1;
+  }
+}
