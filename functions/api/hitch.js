@@ -16,12 +16,15 @@
 // STAGE 4 adds "medal" to each wedding: gold, silver, bronze for the
 // first three by date, null after that.
 //
+// STAGE 5: "ranking" leaves married friends out, after re-numbering
+// each voter's list without them (see rerank.js).
+//
 // Notice what is NOT in the response: email addresses. The sheet
 // data stays on the server; the browser only gets what we choose
 // to send.
 
 import { getVotes } from "../_shared/hitch/sheet.js";
-import { averageRanking } from "../_shared/hitch/rerank.js";
+import { rankUnmarried } from "../_shared/hitch/rerank.js";
 
 // Weddings arrive sorted by date (ORDER BY below), so position 0 is
 // the first wedding. Ties on the same date go to whoever was entered
@@ -46,13 +49,16 @@ export async function onRequestGet(context) {
         ORDER BY wedding_date ASC, id ASC`
     ).all();
 
+    // Python: married = {m["friend_name"] for m in marriages}
+    const married = new Set(marriages.results.map((m) => m.friend_name));
+
     return Response.json({
       names: votes.names,
       voterCount: votes.voters.length,
       // { ...m, medal } copies m and adds one field.
       // Python: {**m, "medal": MEDALS[i] if i < 3 else None}
       marriages: marriages.results.map((m, i) => ({ ...m, medal: MEDALS[i] ?? null })),
-      ranking: averageRanking(votes),
+      ranking: rankUnmarried(votes, married),
     });
   } catch (error) {
     // Shows up in the terminal running wrangler, and in the

@@ -1,51 +1,71 @@
 // functions/_shared/hitch/rerank.js
 //
-// ONE JOB: turn everyone's votes into one ranked list of names.
+// ONE JOB: turn everyone's votes into one ranked list of the friends
+// who are NOT married yet.
 //
-// STAGE 2 (now): a plain average, the same math the old browser
-// script did:
-//   for each friend, average the placements every voter gave them,
-//   then sort lowest average first (= predicted to marry soonest).
+// The rule (Stage 5), for EACH voter separately:
+//   1. Remove married friends from that voter's list.
+//   2. Re-number whoever is left:
+//        new place = 1 + (how many remaining friends this voter put
+//                         strictly earlier)
+// Then average each friend's new places across all voters and sort,
+// lowest average first (= predicted to marry soonest).
 //
-// STAGE 5 (later): before averaging, each voter's list will have
-// married friends removed and the rest re-numbered. That change will
-// live in this file only; nothing else needs to know.
+// Example: a voter had 1. Spencer  2. Eli  3. Ben.
+// Eli marries, so for this voter: 1. Spencer  2. Ben.
+// Without this, Ben would keep his old "3" even though only one
+// unmarried person is ahead of him.
 //
-// Input is the object getVotes() returns (see sheet.js):
-//   { names: ["Aaron", ...],
-//     voters: [ { email, placements: { "Aaron": 12, ... } }, ... ] }
+// "Strictly earlier" matters for ties: if a voter put two people at
+// "Never marry" (both 14), neither is earlier than the other, so they
+// get the same new place.
 //
-// Output is a list, best first:
-//   [ { name: "Eli", average: 3.4, voteCount: 9 }, ... ]
+// Input:
+//   votes        what getVotes() returns (see sheet.js):
+//                { names: [...], voters: [ { email, placements: { "Aaron": 12, ... } } ] }
+//   marriedNames a Set of friend names that are married (from D1)
+//
+// Output, best first:
+//   [ { name: "Gabe", average: 1.9, voteCount: 9 }, ... ]
+// Married friends are not in it.
 
-export function averageRanking(votes) {
-  const ranking = [];
+export function rankUnmarried(votes, marriedNames = new Set()) {
+  // Python: remaining = [n for n in names if n not in married_names]
+  const remaining = votes.names.filter((name) => !marriedNames.has(name));
 
-  for (const name of votes.names) {
-    // Every number this friend was given. A voter who left this
-    // friend blank has no entry, so placements[name] is undefined
-    // and gets filtered out.
-    // Python: [v["placements"][name] for v in voters if name in v["placements"]]
-    const placements = votes.voters
-      .map((voter) => voter.placements[name])
-      .filter((placement) => placement !== undefined);
+  // newPlaces["Gabe"] collects Gabe's re-numbered place from each voter.
+  // Python: new_places = {name: [] for name in remaining}
+  const newPlaces = Object.fromEntries(remaining.map((name) => [name, []]));
 
-    if (placements.length === 0) continue; // nobody ranked this friend
+  for (const voter of votes.voters) {
+    const placements = voter.placements;
 
-    // .reduce(...) adds the list up. Python: sum(placements)
-    const total = placements.reduce((sum, placement) => sum + placement, 0);
+    // The unmarried friends this voter actually ranked (a blank answer
+    // has no entry in placements).
+    const ranked = remaining.filter((name) => placements[name] !== undefined);
 
-    ranking.push({
-      name,
-      average: total / placements.length,
-      voteCount: placements.length,
-    });
+    for (const name of ranked) {
+      // How many of the others did this voter put strictly earlier?
+      // Python: sum(1 for other in ranked if placements[other] < placements[name])
+      const earlier = ranked.filter((other) => placements[other] < placements[name]).length;
+      newPlaces[name].push(1 + earlier);
+    }
   }
 
-  // Lowest average first. Python: ranking.sort(key=lambda r: r["average"])
-  // JavaScript's sort wants a function that returns a negative number
-  // when a should come before b.
-  ranking.sort((a, b) => a.average - b.average);
+  const ranking = [];
+  for (const name of remaining) {
+    const places = newPlaces[name];
+    if (places.length === 0) continue; // nobody ranked this friend
+
+    // .reduce(...) adds the list up. Python: sum(places)
+    const total = places.reduce((sum, place) => sum + place, 0);
+    ranking.push({ name, average: total / places.length, voteCount: places.length });
+  }
+
+  // Lowest average first; equal averages in alphabetical order so the
+  // list doesn't shuffle between page loads.
+  // Python: ranking.sort(key=lambda r: (r["average"], r["name"]))
+  ranking.sort((a, b) => a.average - b.average || a.name.localeCompare(b.name));
 
   return ranking;
 }

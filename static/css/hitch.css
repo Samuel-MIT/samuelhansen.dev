@@ -4,26 +4,33 @@
   display: none;
 }
 
-.rankings-list {
+/* Since Stage 5 the ranking sits under the wedding cards and is drawn
+   small: tighter rows, smaller text, narrower. */
+.rankings-list,
+.post-content .rankings-list {   /* beats PaperMod's indent on post lists */
   list-style: none;       /* removes default bullet points */
   padding: 0;
-  max-width: 500px;
+  margin: 0 0 8px;
+  max-width: 340px;
+  font-size: 0.85em;
 }
 
 .ranking-item {
   display: flex;                /* flexbox lays children out in a row */
   justify-content: space-between; /* pushes name left, score right */
   align-items: center;
-  padding: 12px 16px;
-  margin-bottom: 8px;
-  border-radius: 8px;
+  padding: 5px 12px;
+  margin-bottom: 4px;
+  border-radius: 6px;
   background-color: var(--code-bg);  /* uses PaperMod's theme variable */
 }
 
-.ranking-position {
-  font-weight: bold;
-  margin-right: 12px;
-  min-width: 28px;
+/* The sentence above the list explaining the numbers. */
+.rankings-explainer {
+  font-size: 0.85em;
+  opacity: 0.75;
+  max-width: 520px;
+  margin-bottom: 8px;
 }
 
 .ranking-name {
