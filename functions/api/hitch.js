@@ -29,10 +29,11 @@ export async function onRequestGet(context) {
     const votes = await getVotes();
 
     // .all() runs the query and returns { results: [row, row, ...] }.
-    // The photo column is deliberately left out: photos are big, and
-    // they will get their own endpoint later.
+    // The photo itself is left out (it is big); has_photo is 1 or 0 so
+    // the page knows whether to ask /api/hitch/photo/<id> for it.
     const marriages = await context.env.DB.prepare(
-      `SELECT id, friend_name, spouse_name, wedding_date
+      `SELECT id, friend_name, spouse_name, wedding_date,
+              (photo_base64 IS NOT NULL) AS has_photo
          FROM hitch_marriages
         ORDER BY wedding_date ASC, id ASC`
     ).all();

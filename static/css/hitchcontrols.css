@@ -1,0 +1,228 @@
+/* Styles for /hitchcontrols (the Hitch admin page). */
+
+.header .logo {
+  display: none;
+}
+
+/* ---------- key box ---------- */
+.hc-key-form {
+  display: flex;
+  gap: 8px;
+  max-width: 420px;
+}
+.hc-key-form input {
+  flex: 1;
+}
+
+/* Shared look for inputs and buttons on this page. */
+.hc-key-form input,
+.hc-popup input,
+.hc-popup select {
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--entry);
+  color: var(--primary);
+  font: inherit;
+}
+.hc-button {
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--code-bg);
+  color: var(--primary);
+  font: inherit;
+  cursor: pointer;
+}
+.hc-button-main {
+  background: var(--primary);
+  color: var(--theme);
+}
+.hc-button:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
+#hitch-message {
+  color: #e74c3c;
+}
+
+/* ---------- card grid ---------- */
+
+/* Wedding-invitation fonts, loaded from Google Fonts in
+   extend_head.html. The second name in each list is the fallback if
+   the font hasn't loaded. */
+:root {
+  --hc-script: "Great Vibes", cursive;
+  --hc-serif: "Cormorant Garamond", Georgia, serif;
+}
+
+.hc-grid {
+  display: grid;
+  /* As many 170px+ columns as fit; they stretch to fill the row. */
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 16px;
+}
+
+/* Every card, including the "+" one, is 10 wide : 12 tall. */
+.hc-card,
+.hc-add {
+  aspect-ratio: 10 / 12;
+  border-radius: 16px;
+}
+
+.hc-card {
+  position: relative;      /* children with position:absolute are placed inside it */
+  overflow: hidden;        /* clips the photo to the rounded corners */
+  background: var(--code-bg);
+}
+
+/* The photo covers the whole card. */
+.hc-photo {
+  position: absolute;
+  inset: 0;                /* top/right/bottom/left all 0 = fill the card */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.hc-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;       /* fill, cropping any overflow (never stretch) */
+  display: block;
+}
+.hc-nophoto {
+  opacity: 0.6;
+  font-family: var(--hc-serif);
+  font-style: italic;
+  margin-bottom: 40%;      /* sit above the caption */
+}
+
+/* Names and date on top of the photo, over a dark fade. */
+.hc-caption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 40px 10px 12px;
+  text-align: center;
+  color: #fff;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0));
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+.hc-name {
+  font-family: var(--hc-script);
+  font-size: 2.1em;
+  line-height: 1.1;
+}
+.hc-spouse {
+  font-family: var(--hc-serif);
+  font-style: italic;
+  font-size: 1.05em;
+}
+.hc-date {
+  font-family: var(--hc-serif);
+  font-size: 0.85em;
+  letter-spacing: 0.15em;  /* spaced-out numbers, invitation style */
+  margin-top: 2px;
+}
+
+.hc-delete {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 1;              /* above the photo */
+  border: none;
+  border-radius: 14px;
+  min-width: 28px;
+  height: 28px;
+  background: rgba(0, 0, 0, 0.55);
+  color: white;
+  cursor: pointer;
+  font-size: 16px;
+  line-height: 1;
+}
+.hc-delete.hc-armed {
+  background: #c0392b;
+  font-size: 12px;
+  padding: 0 10px;
+}
+
+/* The "+" card */
+.hc-add {
+  border: 2px dashed var(--border);
+  background: none;
+  color: var(--secondary);
+  cursor: pointer;
+  padding: 0;
+  font: inherit;
+}
+.hc-add:hover {
+  color: var(--primary);
+  border-color: var(--secondary);
+}
+.hc-plus {
+  font-size: 48px;
+  line-height: 1;
+}
+
+/* ---------- popup ---------- */
+.hc-popup {
+  width: min(480px, 92vw);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--theme);
+  color: var(--primary);
+  padding: 20px;
+}
+.hc-popup::backdrop {
+  background: rgba(0, 0, 0, 0.5);
+}
+.hc-popup h3 {
+  margin-top: 0;
+}
+.hc-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 12px;
+  font-size: 0.9em;
+}
+.hc-drop {
+  display: block;
+  border: 2px dashed var(--border);
+  border-radius: 10px;
+  padding: 28px 12px;
+  text-align: center;
+  color: var(--secondary);
+  cursor: pointer;
+}
+.hc-drop.hc-dragging {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+.hc-drop input {
+  display: none;
+}
+.hc-crop-area {
+  height: 300px;               /* Cropper.js needs a sized box */
+  background: var(--code-bg);
+}
+.hc-crop-area img {
+  display: block;
+  max-width: 100%;             /* required by Cropper.js */
+}
+.hc-crop-controls,
+.hc-popup-buttons {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+.hc-popup-buttons {
+  justify-content: flex-end;
+  margin-top: 16px;
+}
+.hc-popup-error {
+  color: #e74c3c;
+  font-size: 0.9em;
+}
