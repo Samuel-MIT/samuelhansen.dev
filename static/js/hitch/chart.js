@@ -60,7 +60,7 @@ export function renderChart(container, distribution) {
   canvas.setAttribute("aria-label", "Bar chart of how many people put each friend in each place");
   inner.append(canvas);
   scroller.append(inner);
-  container.replaceChildren(el("h3", "hitch-section-title", "Raw votes per person"), scroller);
+  container.replaceChildren(el("h3", "hitch-section-title", "Raw votes per person (tap/click a column to see total)"), scroller);
   container.hidden = false;
 
   const { places, people } = distribution;
