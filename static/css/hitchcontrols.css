@@ -47,91 +47,15 @@
   color: #e74c3c;
 }
 
-/* ---------- card grid ---------- */
-
-/* Wedding-invitation fonts, loaded from Google Fonts in
-   extend_head.html. The second name in each list is the fallback if
-   the font hasn't loaded. */
-:root {
-  --hc-script: "Great Vibes", cursive;
-  --hc-serif: "Cormorant Garamond", Georgia, serif;
-}
-
-.hc-grid {
-  display: grid;
-  /* As many 170px+ columns as fit; they stretch to fill the row. */
-  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
-  gap: 16px;
-}
-
-/* Every card, including the "+" one, is 10 wide : 12 tall. */
-.hc-card,
-.hc-add {
-  aspect-ratio: 10 / 12;
-  border-radius: 16px;
-}
-
-.hc-card {
-  position: relative;      /* children with position:absolute are placed inside it */
-  overflow: hidden;        /* clips the photo to the rounded corners */
-  background: var(--code-bg);
-}
-
-/* The photo covers the whole card. */
-.hc-photo {
-  position: absolute;
-  inset: 0;                /* top/right/bottom/left all 0 = fill the card */
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.hc-photo img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;       /* fill, cropping any overflow (never stretch) */
-  display: block;
-}
-.hc-nophoto {
-  opacity: 0.6;
-  font-family: var(--hc-serif);
-  font-style: italic;
-  margin-bottom: 40%;      /* sit above the caption */
-}
-
-/* Names and date on top of the photo, over a dark fade. */
-.hc-caption {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  padding: 40px 10px 12px;
-  text-align: center;
-  color: #fff;
-  background: linear-gradient(to top, rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0));
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
-}
-.hc-name {
-  font-family: var(--hc-script);
-  font-size: 2.1em;
-  line-height: 1.1;
-}
-.hc-spouse {
-  font-family: var(--hc-serif);
-  font-style: italic;
-  font-size: 1.05em;
-}
-.hc-date {
-  font-family: var(--hc-serif);
-  font-size: 0.85em;
-  letter-spacing: 0.15em;  /* spaced-out numbers, invitation style */
-  margin-top: 2px;
-}
+/* ---------- card grid ----------
+   The cards themselves are styled in hitch-cards.css (shared with
+   /hitch). Only the admin-only parts live here. */
 
 .hc-delete {
   position: absolute;
   top: 8px;
   right: 8px;
-  z-index: 1;              /* above the photo */
+  z-index: 2;              /* above the photo and the medal */
   border: none;
   border-radius: 14px;
   min-width: 28px;
@@ -148,8 +72,10 @@
   padding: 0 10px;
 }
 
-/* The "+" card */
+/* The "+" card: same shape as a wedding card. */
 .hc-add {
+  aspect-ratio: 10 / 12;
+  border-radius: 16px;
   border: 2px dashed var(--border);
   background: none;
   color: var(--secondary);

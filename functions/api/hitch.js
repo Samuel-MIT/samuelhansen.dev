@@ -13,12 +13,20 @@
 // STAGE 2 adds "ranking": the averaged list the page used to
 // work out for itself in the browser.
 //
+// STAGE 4 adds "medal" to each wedding: gold, silver, bronze for the
+// first three by date, null after that.
+//
 // Notice what is NOT in the response: email addresses. The sheet
 // data stays on the server; the browser only gets what we choose
 // to send.
 
 import { getVotes } from "../_shared/hitch/sheet.js";
 import { averageRanking } from "../_shared/hitch/rerank.js";
+
+// Weddings arrive sorted by date (ORDER BY below), so position 0 is
+// the first wedding. Ties on the same date go to whoever was entered
+// first (id ASC).
+const MEDALS = ["gold", "silver", "bronze"];
 
 export async function onRequestGet(context) {
   if (!context.env.DB) {
@@ -41,7 +49,9 @@ export async function onRequestGet(context) {
     return Response.json({
       names: votes.names,
       voterCount: votes.voters.length,
-      marriages: marriages.results,
+      // { ...m, medal } copies m and adds one field.
+      // Python: {**m, "medal": MEDALS[i] if i < 3 else None}
+      marriages: marriages.results.map((m, i) => ({ ...m, medal: MEDALS[i] ?? null })),
       ranking: averageRanking(votes),
     });
   } catch (error) {

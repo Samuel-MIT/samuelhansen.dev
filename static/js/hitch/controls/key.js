@@ -6,7 +6,7 @@
 // working. When a correct key is typed it is saved (see api.js) and
 // onAccepted() is called so main.js can load the cards.
 
-import { el } from "./dom.js";
+import { el } from "../dom.js";
 import { isKeyRight, saveKey } from "./api.js";
 
 export function showKeyForm(container, onAccepted) {

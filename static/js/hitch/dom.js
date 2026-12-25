@@ -1,4 +1,4 @@
-// static/js/hitch/controls/dom.js
+// static/js/hitch/dom.js   (used by /hitch and /hitchcontrols)
 //
 // ONE JOB: a tiny helper for building page elements.
 //

@@ -11,7 +11,7 @@
 //           to the server. If it throws, the popup stays open and
 //           shows the error so nothing typed is lost.
 
-import { el, button } from "./dom.js";
+import { el, button } from "../dom.js";
 import { PhotoCropper } from "./cropper.js";
 
 export function openPopup({ names, onSave }) {

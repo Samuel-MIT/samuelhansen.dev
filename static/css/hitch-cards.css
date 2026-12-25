@@ -1,0 +1,86 @@
+/* Wedding cards, shared by /hitch and /hitchcontrols.
+   Built by static/js/hitch/card.js. */
+
+/* Wedding-invitation fonts, loaded from Google Fonts in
+   extend_head.html. The second name in each list is the fallback if
+   the font hasn't loaded. */
+:root {
+  --wc-script: "Great Vibes", cursive;
+  --wc-serif: "Cormorant Garamond", Georgia, serif;
+}
+
+.wc-grid {
+  display: grid;
+  /* As many 170px+ columns as fit; they stretch to fill the row. */
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+/* Every card is 10 wide : 12 tall with rounded corners. */
+.wc-card {
+  position: relative;      /* children with position:absolute are placed inside it */
+  aspect-ratio: 10 / 12;
+  border-radius: 16px;
+  overflow: hidden;        /* clips the photo to the rounded corners */
+  background: var(--code-bg);
+}
+
+/* The photo covers the whole card. */
+.wc-photo {
+  position: absolute;
+  inset: 0;                /* top/right/bottom/left all 0 = fill the card */
+}
+.wc-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;       /* fill, cropping any overflow (never stretch) */
+  display: block;
+  /* PaperMod gives every image in a post a margin and small rounded
+     corners; undo both so the photo reaches the card's edges. */
+  margin: 0;
+  border-radius: 0;
+}
+/* No photo yet: a soft champagne-to-blush background. */
+.wc-nophoto {
+  background: linear-gradient(160deg, #f3e7d3, #e2b8b0);
+}
+
+/* Names and date on top of the photo, over a dark fade. */
+.wc-caption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 40px 10px 12px;
+  text-align: center;
+  color: #fff;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0));
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+.wc-name {
+  font-family: var(--wc-script);
+  font-size: 2.1em;
+  line-height: 1.1;
+}
+.wc-spouse {
+  font-family: var(--wc-serif);
+  font-style: italic;
+  font-size: 1.05em;
+}
+.wc-date {
+  font-family: var(--wc-serif);
+  font-size: 0.85em;
+  letter-spacing: 0.15em;  /* spaced-out numbers, invitation style */
+  margin-top: 2px;
+}
+
+/* Medal hanging in the top-left corner. */
+.wc-medal {
+  position: absolute;
+  top: 0;
+  left: 12px;
+  z-index: 1;              /* above the photo */
+  line-height: 0;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.45));
+}
