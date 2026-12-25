@@ -19,12 +19,16 @@
 // STAGE 5: "ranking" leaves married friends out, after re-numbering
 // each voter's list without them (see rerank.js).
 //
+// STAGE 6 adds "distribution": how many voters put each friend in each
+// place, from the original votes, for the bar chart.
+//
 // Notice what is NOT in the response: email addresses. The sheet
 // data stays on the server; the browser only gets what we choose
 // to send.
 
 import { getVotes } from "../_shared/hitch/sheet.js";
 import { rankUnmarried } from "../_shared/hitch/rerank.js";
+import { placementCounts } from "../_shared/hitch/distribution.js";
 
 // Weddings arrive sorted by date (ORDER BY below), so position 0 is
 // the first wedding. Ties on the same date go to whoever was entered
@@ -59,6 +63,7 @@ export async function onRequestGet(context) {
       // Python: {**m, "medal": MEDALS[i] if i < 3 else None}
       marriages: marriages.results.map((m, i) => ({ ...m, medal: MEDALS[i] ?? null })),
       ranking: rankUnmarried(votes, married),
+      distribution: placementCounts(votes),
     });
   } catch (error) {
     // Shows up in the terminal running wrangler, and in the

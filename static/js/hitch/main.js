@@ -8,18 +8,22 @@
 //   api.js     -> get the data from our server
 //   cards.js   -> draw the wedding cards (with medals)
 //   ranking.js -> draw the list
-// Later stages add chart.js and leaderboard.js here.
+//   chart.js   -> draw the "Raw votes per person" bar chart
+// Stage 7 adds leaderboard.js here.
 
 import { fetchHitchData } from "./api.js";
 import { renderCards } from "./cards.js";
 import { renderRanking } from "./ranking.js";
+import { renderChart } from "./chart.js";
 
 async function main() {
   const cardsBox = document.getElementById("hitch-cards");
   const rankingBox = document.getElementById("hitch-rankings");
+  const chartBox = document.getElementById("hitch-chart");
 
+  let data;
   try {
-    const data = await fetchHitchData();
+    data = await fetchHitchData();
     renderCards(cardsBox, data.marriages);
     renderRanking(rankingBox, data.ranking, data.voterCount);
   } catch (error) {
@@ -27,6 +31,16 @@ async function main() {
       '<p class="rankings-error">Could not load rankings. Try refreshing the page.</p>';
     // Visible in the browser: right-click -> Inspect -> Console.
     console.error("Failed to load Hitch data:", error);
+    return;
+  }
+
+  // The chart depends on Chart.js from a CDN. If that fails to load,
+  // hide the chart but keep everything else on the page working.
+  try {
+    renderChart(chartBox, data.distribution);
+  } catch (error) {
+    chartBox.hidden = true;
+    console.error("Failed to draw the chart:", error);
   }
 }
 

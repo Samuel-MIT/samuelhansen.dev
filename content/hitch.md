@@ -10,3 +10,5 @@ Live rankings of who will get married first. You can rank them yourself [here](h
 <div id="hitch-rankings">
   <p>Loading rankings...</p>
 </div>
+
+<div id="hitch-chart" hidden></div>

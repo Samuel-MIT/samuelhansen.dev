@@ -46,3 +46,29 @@
   color: #e74c3c;
   padding: 16px;
 }
+
+/* ---------- "Raw votes per person" chart (Stage 6) ---------- */
+.hitch-section-title {
+  font-size: 1.1em;
+  margin: 28px 0 4px;
+}
+/* The chart never shrinks below min-width. On a screen narrower than
+   that, the box scrolls sideways (swipe left/right) instead of
+   squashing the bars. */
+.hitch-chart-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;  /* smooth swiping on older iPhones */
+}
+.hitch-chart-inner {
+  position: relative;      /* Chart.js sizes itself to this box */
+  height: 420px;
+  min-width: 720px;        /* about the width of the page column on a computer */
+}
+
+/* Phones: make the chart much wider than the screen, so each person's
+   group of bars is wide enough to read and tap. Swipe to see the rest. */
+@media (max-width: 720px) {
+  .hitch-chart-inner {
+    min-width: 1100px;
+  }
+}
