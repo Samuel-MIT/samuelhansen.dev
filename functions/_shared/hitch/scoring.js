@@ -15,17 +15,30 @@
 // A guess more than 10 places off goes negative (e.g. "Never marry",
 // which counts as 14, for someone who marries 1st: 10 - 13 = -3).
 // A voter who left a married friend blank gets 0 for that friend.
+//
+// Only weddings AFTER the voter's response count: the wedding date
+// must be later than the day they submitted (or last edited) the form.
+// A wedding on that same day doesn't count. The "actual order" is
+// still the overall order (if you joined after the 1st wedding, the
+// 2nd wedding still counts as 2nd).
 
 // votes:     what getVotes() returns (see sheet.js)
 // marriages: the hitch_marriages rows, ALREADY SORTED by wedding date,
 //            so position 0 married 1st, position 1 married 2nd, ...
 // Returns one entry per voter (same order as the sheet):
 //   [ { email: "...", points: 17 }, ... ]
+// Voters whose weddings all came too early still appear, with 0 points.
 export function scoreVoters(votes, marriages) {
   return votes.voters.map((voter) => {
     let points = 0;
     marriages.forEach((marriage, index) => {
       const actual = index + 1;
+
+      // Both are "YYYY-MM-DD" text, which sorts like the dates it holds,
+      // so <= means "on or before". If the timestamp couldn't be read
+      // (submittedOn is null), the wedding counts, as it did before.
+      if (voter.submittedOn && marriage.wedding_date <= voter.submittedOn) return;
+
       const guess = voter.placements[marriage.friend_name];
       if (guess === undefined) return; // left blank: no points either way
       // Math.abs is Python's abs()

@@ -26,6 +26,11 @@ const ORDER_QUESTION_PREFIX = "Predict the order";
 
 const EMAIL_HEADER = "Email Address";
 
+// Google Forms fills this in when someone submits, and updates it when
+// they edit their response. Looks like "7/26/2026 13:49:28"
+// (month/day/year, in the spreadsheet's time zone).
+const TIMESTAMP_HEADER = "Timestamp";
+
 // ============================================================
 // CSV PARSING
 // ============================================================
@@ -92,6 +97,22 @@ function placementToNumber(text, peopleCount) {
 }
 
 // ============================================================
+// TURNING "7/26/2026 13:49:28" INTO "2026-07-26"
+// ============================================================
+
+// Only the DAY matters for scoring, and wedding dates are stored as
+// "YYYY-MM-DD", so we turn the timestamp into the same form. Then two
+// dates can be compared as plain text, with no time zones involved.
+// Returns null if the text doesn't look like a timestamp.
+function timestampToDay(text) {
+  const match = (text || "").trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+  if (!match) return null;
+  const [, month, day, year] = match;
+  // padStart(2, "0") turns "7" into "07". Python: f"{int(month):02d}"
+  return `${year}-${month.padStart(2, "0")}-${day.padStart(2, "0")}`;
+}
+
+// ============================================================
 // PARSE THE WHOLE SHEET
 // ============================================================
 
@@ -101,6 +122,7 @@ function placementToNumber(text, peopleCount) {
 //     names:  ["Aaron", "Ben Mcguire", "Eli", ...],
 //     voters: [
 //       { email: "someone@gmail.com",
+//         submittedOn: "2026-07-26",   // day of their latest submit/edit
 //         placements: { "Aaron": 12, "Ben Mcguire": 13, "Eli": 1 } },
 //       ...
 //     ]
@@ -119,6 +141,7 @@ export function parseSheet(csvText) {
 
   // ---- Find the columns we care about ----
   const emailColumn = headers.findIndex((h) => h.trim() === EMAIL_HEADER);
+  const timestampColumn = headers.findIndex((h) => h.trim() === TIMESTAMP_HEADER);
 
   const names = [];
   const nameColumns = []; // nameColumns[j] is the column of names[j]
@@ -151,6 +174,7 @@ export function parseSheet(csvText) {
 
     voters.push({
       email: emailColumn === -1 ? "" : (cells[emailColumn] || "").trim().toLowerCase(),
+      submittedOn: timestampColumn === -1 ? null : timestampToDay(cells[timestampColumn]),
       placements,
     });
   }

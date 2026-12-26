@@ -14,7 +14,8 @@ import { el } from "./dom.js";
 const EXPLAINER =
   "when someone gets married, people receive points based on how close their prediction was. " +
   "you get 10 points minus how far off you were. " +
-  "for instance if you guessed spencer would get married 3rd, you were off by two spots and would get 10 - 2 = 8 points.";
+  "for instance if you guessed spencer would get married 3rd, you were off by two spots and would get 10 - 2 = 8 points. " +
+  "you will only score points for weddings that happened after you've submitted/updated your google forms.";
 
 // leaderboard: [ { rank, name, points }, ... ] best first
 export function renderLeaderboard(container, leaderboard) {
